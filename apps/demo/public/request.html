@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Harbor Queue sample demo request</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body class="landing">
+    <p class="banner">Sample page for a fictional product. Do not enter real details.</p>
+    <main>
+      <span class="badge">Sample form</span>
+      <h1>Request a Harbor Queue demo</h1>
+      <p>Retry budgets and dead-letter replay, in v2.4.</p>
+      <form>
+        <label for="name">Name</label>
+        <input id="name" name="name" value="Sample Lead" required maxlength="100" />
+        <label for="email">Work email</label>
+        <input id="email" name="email" type="email" value="lead@example.com" required />
+        <button type="submit">Send sample request</button>
+      </form>
+      <h2>Ids in this page’s address</h2>
+      <p class="note">
+        Only elg_cid is used, to look up a counted click. The others are shown as received.
+      </p>
+      <dl id="ids" class="mono"></dl>
+      <p id="status" role="status"></p>
+      <p><a href="/">Back to the demo</a></p>
+    </main>
+    <script src="/request.js" type="module"></script>
+  </body>
+</html>

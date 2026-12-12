@@ -13,6 +13,12 @@ export const PERSPECTIVE_ROLES: readonly PerspectiveRole[] = [
   'product',
 ] as const;
 
+/** Ids carried in a tracked link. */
+export interface LinkIds {
+  releaseId?: string;
+  postId?: string;
+}
+
 export interface GitAuthor {
   name: string;
   email?: string;
@@ -54,6 +60,7 @@ export interface MilestonePayload {
   memberSlug?: string;
   member_slug?: string;
   member?: string;
+  releaseId?: string;
   redirectHost?: string;
   redirect_host?: string;
   openRoles?: string[];
@@ -78,6 +85,7 @@ export interface NormalizedMilestone {
   issueReferences: string[];
   targetUrl?: string;
   memberSlug: string;
+  releaseId?: string;
   redirectHost: string;
   openRoles: string[];
   styleSample?: string;
@@ -160,6 +168,7 @@ export interface FormatPostOptions {
   targetUrl?: string;
   redirectHost?: string;
   antiCringeOptions?: AntiCringeOptions;
+  releaseId?: string;
 }
 
 export interface PromptOptions {

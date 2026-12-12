@@ -2,7 +2,7 @@
  * elg-kit Edge Redirect Worker
  *
  * Cloudflare Worker providing edge redirects for Employee-Led Growth:
- * - Route pattern: /e/:member?url=<destination_url>
+ * - Route pattern: /e/:member?url=<destination_url>&rid=<release>&pid=<post>
  * - Strict destination domain allowlist (prevents open redirects)
  * - Bot/crawler filtering (bypasses analytics logging for preview unfurlers)
  * - Automatic UTM attribution & unique click ID generation (elg_cid)
@@ -79,14 +79,35 @@ export function isAllowedDomain(targetUrl: URL, allowedDomainsConfig?: string): 
 }
 
 /**
- * Appends standard ELG tracking parameters and unique click ID to the destination URL.
+ * Accepts a release or post id from the short link; anything else is dropped.
  */
-export function buildAttributedUrl(destination: URL, member: string, clickId: string): URL {
+export function readLinkId(value: string | null): string | undefined {
+  return value && /^[A-Za-z0-9._-]{1,64}$/.test(value) ? value : undefined;
+}
+
+/**
+ * Appends standard ELG tracking parameters and unique click ID to the destination URL.
+ * Release and post ids come from the short link only: values already present on the
+ * destination are removed.
+ */
+export function buildAttributedUrl(
+  destination: URL,
+  member: string,
+  clickId: string,
+  ids: { releaseId?: string; postId?: string } = {}
+): URL {
   const url = new URL(destination.toString());
   url.searchParams.set("utm_source", "linkedin");
   url.searchParams.set("utm_medium", "elg");
   url.searchParams.set("utm_campaign", member);
   url.searchParams.set("elg_cid", clickId);
+  url.searchParams.delete("elg_rid");
+  url.searchParams.delete("elg_pid");
+  if (ids.releaseId) url.searchParams.set("elg_rid", ids.releaseId);
+  if (ids.postId) {
+    url.searchParams.set("elg_pid", ids.postId);
+    url.searchParams.set("utm_content", ids.postId);
+  }
   return url;
 }
 
@@ -169,7 +190,9 @@ export default {
     const clickId = crypto.randomUUID();
 
     // 2. Append UTM parameters (utm_source=linkedin, utm_medium=elg, utm_campaign=:member, elg_cid=:clickId)
-    const attributedUrl = buildAttributedUrl(targetUrl, member, clickId);
+    const releaseId = readLinkId(requestUrl.searchParams.get("rid"));
+    const postId = readLinkId(requestUrl.searchParams.get("pid"));
+    const attributedUrl = buildAttributedUrl(targetUrl, member, clickId, { releaseId, postId });
 
     // 3. Asynchronously record click data points using ctx.waitUntil
     if (env.ANALYTICS && typeof env.ANALYTICS.writeDataPoint === "function") {
@@ -189,6 +212,8 @@ export default {
                 userAgent || undefined,
                 referer,
                 country,
+                releaseId,
+                postId,
               ],
               doubles: [1],
             });

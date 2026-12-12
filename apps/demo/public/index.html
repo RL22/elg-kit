@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>elg-kit demo (sample data)</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <p class="banner">
+      Sample data: fictional product, people, release and visits. No model call. Nothing is posted.
+    </p>
+    <header>
+      <h1>One release. Five voices. <em>A person decides.</em></h1>
+      <p>Fan out a release, approve a draft, then follow the tracked link back.</p>
+    </header>
+    <main>
+      <section id="stage" aria-label="Fan-out">
+        <svg id="threads" aria-hidden="true"></svg>
+        <article id="release">
+          <span class="badge">Sample release</span>
+          <h2></h2>
+          <ul></ul>
+          <button id="fan" type="button">Fan out</button>
+        </article>
+        <ol id="cards"></ol>
+      </section>
+
+      <div class="controls">
+        <button id="simulate" type="button" disabled>Simulate visits</button>
+        <button id="reset" type="button" class="quiet">Reset</button>
+        <p id="status" role="status">Start with “Fan out”.</p>
+      </div>
+
+      <p class="note">
+        Dots are sample visits travelling back. A red dot is a link-preview bot: it turns back
+        because it is redirected but not counted.
+      </p>
+
+      <section id="editor" hidden aria-labelledby="editor-title">
+        <h2 id="editor-title" tabindex="-1"></h2>
+        <div class="columns">
+          <div>
+            <h3>Fixture text, before the filter</h3>
+            <p id="before" class="text"></p>
+            <p class="note">
+              Struck through: removed by the engine. Underlined: wording from the release facts.
+            </p>
+          </div>
+          <div>
+            <label for="body">Draft (starts filtered; approved exactly as you write it)</label>
+            <textarea id="body" rows="12"></textarea>
+            <button id="approve" type="button">Approve and create link</button>
+            <p id="error" role="alert"></p>
+          </div>
+        </div>
+        <div id="result" hidden>
+          <p id="dirty" class="flag" hidden>
+            Edited since approval. The comment and link below belong to the approved text; approve
+            again to replace it.
+          </p>
+          <p id="warnings" class="flag" hidden></p>
+          <h3>Suggested first comment. You post it yourself.</h3>
+          <p id="comment" class="mono"></p>
+          <button id="copy" type="button">Copy comment</button>
+          <a id="open" class="button" target="_blank" rel="noopener">Open link as a visitor ↗</a>
+        </div>
+      </section>
+
+      <section id="report" aria-labelledby="report-title">
+        <h2 id="report-title">Opportunities by post and person</h2>
+        <p class="warning">
+          <strong>Sample data. A click is not revenue,</strong> and an opportunity here is only a
+          submitted sample form, held in memory.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Person</th>
+                <th>Post</th>
+                <th>Counted visits</th>
+                <th>Opportunities</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="note" id="bots"></p>
+      </section>
+
+      <footer>
+        <h2>What this does not do</h2>
+        <p>
+          No model drafting, publishing, real CRM, persistence or real traffic. The bot filter is a
+          basic user-agent list. See the README for limits.
+        </p>
+      </footer>
+    </main>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

@@ -1,6 +1,7 @@
 {
   "name": "@elg-kit/edge-redirect",
   "version": "0.1.0",
+  "type": "module",
   "description": "Hardened Edge Redirect Worker for elg-kit with domain allowlisting, bot filtering, and click analytics",
   "main": "src/index.ts",
   "scripts": {

@@ -9,6 +9,7 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
+    "demo": "pnpm --filter elg-engine build && pnpm --filter @elg-kit/demo start",
     "lint": "turbo run lint",
     "test": "turbo run test",
     "clean": "turbo run clean",

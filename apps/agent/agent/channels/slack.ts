@@ -3,6 +3,7 @@ const { App } = bolt;
 import { VoiceProfiler } from '../tools/voice-profiler.js';
 import { WeeklyImpactScheduler } from '../schedules/weekly-impact.js';
 import { realSecret } from '../tools/config.js';
+import { cleanLinkId } from 'elg-engine';
 
 export interface SlackRouterConfig {
   signingSecret?: string;
@@ -43,6 +44,23 @@ export function sanitizeUrl(input: string): string | null {
     return null;
   }
   return null;
+}
+
+/** Pulls an optional release=<id> token out of command text. */
+export function parseReleaseArg(text: string): { releaseId?: string; rest: string[] } {
+  const parts = text.trim().split(/\s+/).filter(Boolean);
+  const token = parts.find((p) => /^release=/i.test(p));
+  return {
+    releaseId: cleanLinkId(token?.slice('release='.length)),
+    rest: parts.filter((p) => p !== token),
+  };
+}
+
+/** Social post hosts cannot be a tracked destination. */
+export function isSocialPostUrl(url: string): boolean {
+  return /(^|\.)(linkedin\.com|lnkd\.in|twitter\.com|x\.com)$/i.test(
+    new URL(url).hostname.replace(/\.+$/, ''),
+  );
 }
 
 export interface HarvestedDraft {
@@ -252,9 +270,15 @@ export class SlackChannelRouter {
    * Generates personal edge shortlink for an employee.
    * Format: https://${edgeBaseUrl}/e/:member?url=:targetUrl
    */
-  public generatePersonalShortlink(memberSlug: string, targetUrl: string): string {
+  public generatePersonalShortlink(
+    memberSlug: string,
+    targetUrl: string,
+    releaseId?: string,
+  ): string {
     const encodedTarget = encodeURIComponent(targetUrl);
-    return `https://${this.edgeBaseUrl}/e/${memberSlug}?url=${encodedTarget}`;
+    const release = cleanLinkId(releaseId);
+    const suffix = release ? `&rid=${release}` : '';
+    return `https://${this.edgeBaseUrl}/e/${memberSlug}?url=${encodedTarget}${suffix}`;
   }
 
   /**
@@ -289,19 +313,19 @@ export class SlackChannelRouter {
     this.app.command('/link', async ({ command, ack, respond }: any) => {
       await ack();
 
-      const rawUrl = command.text.trim();
-      const validUrl = sanitizeUrl(rawUrl);
+      const { releaseId, rest } = parseReleaseArg(command.text);
+      const validUrl = sanitizeUrl(rest.join(' '));
 
       if (!validUrl) {
         await respond({
           response_type: 'ephemeral',
-          text: '⚠️ Please provide a valid target URL. Usage: `/link https://example.com/blog/architecture`',
+          text: '⚠️ Please provide a valid target URL. Usage: `/link https://example.com/blog/architecture [release=v2.4]`',
         });
         return;
       }
 
       const memberSlug = await this.resolveMemberSlug(command.user_id);
-      const shortlink = this.generatePersonalShortlink(memberSlug, validUrl);
+      const shortlink = this.generatePersonalShortlink(memberSlug, validUrl, releaseId);
 
       await respond({
         response_type: 'ephemeral',
@@ -354,18 +378,20 @@ export class SlackChannelRouter {
       });
     });
 
-    // 3. /showcase <post-url> [reflection]: Author-initiated post card with thread-only constraint
+    // 3. /showcase <post-url> <destination-url> [release=<id>] [reflection]:
+    //    post card with thread-only constraint; teammate links wrap the destination
     this.app.command('/showcase', async ({ command, ack, respond }: any) => {
       await ack();
 
-      const parts = command.text.trim().split(/\s+/);
-      const postUrl = sanitizeUrl(parts[0]);
-      const reflection = parts.slice(1).join(' ');
+      const { releaseId, rest } = parseReleaseArg(command.text);
+      const postUrl = sanitizeUrl(rest[0] ?? '');
+      const destinationUrl = sanitizeUrl(rest[1] ?? '');
+      const reflection = rest.slice(2).join(' ');
 
-      if (!postUrl) {
+      if (!postUrl || !destinationUrl || isSocialPostUrl(destinationUrl)) {
         await respond({
           response_type: 'ephemeral',
-          text: '⚠️ Please provide a URL to your published post. Usage: `/showcase https://linkedin.com/posts/... [reflection]`',
+          text: '⚠️ Provide your published post and the page it should send people to (not a LinkedIn or X URL). Usage: `/showcase https://linkedin.com/posts/... https://example.com/release [release=v2.4] [reflection]`',
         });
         return;
       }
@@ -414,7 +440,9 @@ export class SlackChannelRouter {
                   },
                   style: 'primary',
                   action_id: 'get_attributed_link',
-                  value: postUrl,
+                  value: releaseId
+                    ? JSON.stringify({ url: destinationUrl, releaseId })
+                    : destinationUrl,
                 },
               ],
             },
@@ -503,7 +531,7 @@ export class SlackChannelRouter {
               text: [
                 '• `/link <url>`: Get your personal attributed edge shortlink instantly.',
                 '• `/angles`: Not implemented yet.',
-                '• `/showcase <url>`: Share a published post with your team with thread-only discussion.',
+                '• `/showcase <post-url> <destination-url>`: Share a published post; teammate links go to the destination.',
                 '• `/harvest [thread_ts]`: Harvest high-signal quotes from a thread into a ready-to-share post draft.',
                 '• `/elg sample <text>`: Store a writing sample (up to 3). No command drafts from it yet.',
                 '• `/elg snooze <days>`: Pause proactive milestone DMs.',
@@ -531,9 +559,16 @@ export class SlackChannelRouter {
       await ack();
 
       const teammateId = body.user.id;
-      const targetDestination = (body as any).actions?.[0]?.value || 'https://example.com';
+      const value: string = (body as any).actions?.[0]?.value || 'https://example.com';
+      const target: { url: string; releaseId?: string } = value.startsWith('{')
+        ? JSON.parse(value)
+        : { url: value };
       const teammateSlug = await this.resolveMemberSlug(teammateId);
-      const personalLink = this.generatePersonalShortlink(teammateSlug, targetDestination);
+      const personalLink = this.generatePersonalShortlink(
+        teammateSlug,
+        target.url,
+        target.releaseId,
+      );
 
       await respond({
         response_type: 'ephemeral',

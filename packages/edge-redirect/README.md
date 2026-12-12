@@ -16,6 +16,7 @@ Provides edge redirects for employee-shared links (`go.example.com/e/:member?url
   - `utm_medium=elg`
   - `utm_campaign=:member`
   - `elg_cid=<uuid-v4>` (unique click identifier)
+  - `elg_rid`, `elg_pid` and `utm_content`, when the link has `&rid=<release>&pid=<post>` (URL-safe characters, at most 64; also recorded in the click data point)
 - **Asynchronous Telemetry:** Emits click data points asynchronously via `ctx.waitUntil(env.ANALYTICS.writeDataPoint(...))` to Cloudflare Analytics Engine without delaying the HTTP 302 response.
 
 ---

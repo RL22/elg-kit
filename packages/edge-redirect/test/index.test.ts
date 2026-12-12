@@ -287,6 +287,35 @@ describe("Edge Redirect Worker", () => {
       });
     });
 
+    describe("Release and post ids", () => {
+      const link = (query: string) =>
+        worker.fetch(
+          new Request(`https://go.example.com/e/sam?${query}`, { headers: { "user-agent": HUMAN_UA } }),
+          mockEnv,
+          mockCtx
+        );
+
+      it("carries rid and pid to the destination and the click record", async () => {
+        const res = await link("url=https://example.com/x&rid=gh_42&pid=gh_42.builder");
+        const to = new URL(res.headers.get("Location")!);
+        expect(to.searchParams.get("elg_rid")).toBe("gh_42");
+        expect(to.searchParams.get("elg_pid")).toBe("gh_42.builder");
+        expect(to.searchParams.get("utm_content")).toBe("gh_42.builder");
+
+        await Promise.all(waitUntilMock.mock.calls.map((c) => c[0]));
+        const blobs = writeDataPointMock.mock.calls[0][0]!.blobs!;
+        expect(blobs.slice(6)).toEqual(["gh_42", "gh_42.builder"]);
+      });
+
+      it("drops invalid ids and ids planted on the destination", async () => {
+        const dest = encodeURIComponent("https://example.com/x?elg_rid=fake&elg_pid=fake");
+        const res = await link(`url=${dest}&rid=%3Cscript%3E`);
+        const to = new URL(res.headers.get("Location")!);
+        expect(to.searchParams.has("elg_rid")).toBe(false);
+        expect(to.searchParams.has("elg_pid")).toBe(false);
+      });
+    });
+
     it("returns 400 for a malformed member slug", async () => {
       const res = await worker.fetch(
         new Request("https://go.example.com/e/%E0%A4%A"),

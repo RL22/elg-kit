@@ -241,6 +241,7 @@ export class ElgAgent {
         memberSlug,
         targetUrl: signal.url,
         redirectHost: this.edgeRedirectBaseUrl,
+        releaseId: signal.id,
       });
       if (!formatted.post_body) {
         throw new DraftError('empty_output', 'Nothing left after filtering');

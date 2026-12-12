@@ -75,6 +75,7 @@ export function processPerspective(
     targetUrl: norm.targetUrl,
     redirectHost: norm.redirectHost,
     antiCringeOptions,
+    releaseId: norm.releaseId,
   });
 }
 

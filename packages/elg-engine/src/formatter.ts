@@ -9,10 +9,25 @@ import { filterAntiCringe } from './anti-cringe.js';
 import {
   FormatPostOptions,
   PerspectiveOutput,
+  LinkIds,
   PerspectiveRole,
 } from './types.js';
 
 export const DEFAULT_REDIRECT_HOST = 'go.example.com';
+
+const LOOPBACK_HTTP_REGEX = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/*$/;
+
+/** Release and post ids are limited to URL-safe characters, at most 64. */
+export function cleanLinkId(id?: string): string | undefined {
+  const cleaned = id?.trim().replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, 64);
+  return cleaned || undefined;
+}
+
+/** A post is one role's angle on one release. */
+export function buildPostId(releaseId: string | undefined, role: PerspectiveRole): string | undefined {
+  const release = cleanLinkId(releaseId);
+  return release ? cleanLinkId(`${release.slice(0, 50)}.${role}`) : undefined;
+}
 
 const URL_REGEX = /(?:https?:\/\/|www\.)[^\s)\]]+/gi;
 const MD_LINK_REGEX = /\[([^\]]+)\]\(((?:https?:\/\/|www\.)[^\s)]+)\)/gi;
@@ -57,21 +72,32 @@ export function stripLinks(text: string): { cleaned: string; extractedLinks: str
 
 /**
  * Construct the hardened edge redirect URL:
- * https://go.example.com/e/:member?url=<destination_url>
+ * https://go.example.com/e/:member?url=<destination_url>&rid=<release>&pid=<post>
+ *
+ * The redirect host is served over https, except a loopback host written with an
+ * explicit http:// scheme (the local demo).
  */
 export function buildAttributedUrl(
   memberSlug: string,
   targetUrl?: string,
-  redirectHost: string = DEFAULT_REDIRECT_HOST
+  redirectHost: string = DEFAULT_REDIRECT_HOST,
+  ids: LinkIds = {}
 ): string {
+  const scheme = LOOPBACK_HTTP_REGEX.test(redirectHost) ? 'http' : 'https';
   const cleanHost = redirectHost.replace(/^https?:\/\//, '').replace(/\/+$/, '');
   const cleanSlug = memberSlug.trim().toLowerCase().replace(/^@/, '');
   
-  let url = `https://${cleanHost}/e/${cleanSlug}`;
+  const query: string[] = [];
   if (targetUrl && targetUrl.trim()) {
-    url += `?url=${encodeURIComponent(targetUrl.trim())}`;
+    query.push(`url=${encodeURIComponent(targetUrl.trim())}`);
   }
-  return url;
+  const releaseId = cleanLinkId(ids.releaseId);
+  const postId = cleanLinkId(ids.postId);
+  if (releaseId) query.push(`rid=${releaseId}`);
+  if (postId) query.push(`pid=${postId}`);
+
+  const url = `${scheme}://${cleanHost}/e/${cleanSlug}`;
+  return query.length ? `${url}?${query.join('&')}` : url;
 }
 
 /**
@@ -89,9 +115,13 @@ export function formatFirstComment(
   memberSlug: string,
   targetUrl?: string,
   redirectHost: string = DEFAULT_REDIRECT_HOST,
-  role?: PerspectiveRole
+  role?: PerspectiveRole,
+  releaseId?: string
 ): string {
-  const link = buildAttributedUrl(memberSlug, targetUrl, redirectHost);
+  const link = buildAttributedUrl(memberSlug, targetUrl, redirectHost, {
+    releaseId,
+    postId: role ? buildPostId(releaseId, role) : undefined,
+  });
   const prefix = role ? getRoleCommentPrefix(role) : 'Details:';
   return `🔗 ${prefix} ${link}`;
 }
@@ -110,6 +140,7 @@ export function formatPerspectivePost(
     targetUrl,
     redirectHost = DEFAULT_REDIRECT_HOST,
     antiCringeOptions = {},
+    releaseId,
   } = options;
 
   // Step 1: Strip links first so links don't count towards word budget or hype
@@ -122,7 +153,13 @@ export function formatPerspectivePost(
   const filterResult = filterAntiCringe(linkFreeText, antiCringeOptions);
 
   // Step 3: Format first comment with member attribution
-  const firstComment = formatFirstComment(memberSlug, resolvedTargetUrl, redirectHost, role);
+  const firstComment = formatFirstComment(
+    memberSlug,
+    resolvedTargetUrl,
+    redirectHost,
+    role,
+    releaseId
+  );
 
   return {
     role,

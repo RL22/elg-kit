@@ -57,6 +57,7 @@ export function normalizeMilestone(input: MilestonePayload): NormalizedMilestone
     issueReferences,
     targetUrl,
     memberSlug,
+    releaseId: input.releaseId,
     redirectHost,
     openRoles,
     styleSample,
