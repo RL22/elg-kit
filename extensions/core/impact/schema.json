@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ImpactReport",
+  "description": "Click report. Derived read and value fields are null unless the caller supplies assumptions.",
+  "type": "object",
+  "required": [
+    "memberSlug",
+    "timeframeDays",
+    "totalRawClicks",
+    "humanClicks",
+    "verifiedReads",
+    "estimatedPipelineValue",
+    "topReferrers"
+  ],
+  "properties": {
+    "memberSlug": {
+      "type": "string"
+    },
+    "timeframeDays": {
+      "type": "integer",
+      "enum": [
+        7,
+        30,
+        90
+      ]
+    },
+    "totalRawClicks": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "humanClicks": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "botClicksFiltered": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "verifiedReads": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "readThroughRate": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "estimatedPipelineValue": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "topReferrers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "source",
+          "count",
+          "percentage"
+        ],
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "percentage": {
+            "type": "number"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

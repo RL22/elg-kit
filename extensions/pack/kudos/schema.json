@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KudosPeerSpotlight",
+  "description": "Output schema for peer technical craft praise turned into an authentic engineering spotlight",
+  "type": "object",
+  "required": ["nomineeHandle", "nominatorHandle", "achievementSummary", "postBody", "firstComment", "wordCount"],
+  "properties": {
+    "nomineeHandle": { "type": "string" },
+    "nominatorHandle": { "type": "string" },
+    "achievementSummary": { "type": "string" },
+    "postBody": {
+      "type": "string",
+      "description": "Link-free peer craft spotlight narrative capped at 300 words (150 is a soft target)"
+    },
+    "firstComment": {
+      "type": "string",
+      "description": "First comment linking to nominee's profile and technical project"
+    },
+    "wordCount": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 300
+    }
+  },
+  "additionalProperties": false
+}

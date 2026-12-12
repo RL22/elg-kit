@@ -1,0 +1,91 @@
+{
+  "_metadata": {
+    "major_version": 1,
+    "minor_version": 1
+  },
+  "display_information": {
+    "name": "elg-kit",
+    "description": "Draft role perspectives and attributed links for shipped work.",
+    "background_color": "#eb6c36",
+    "long_description": "Slack commands for Employee-Led Growth: personal attributed links, showcase posts and thread quote drafts. It never posts to social networks."
+  },
+  "features": {
+    "bot_user": {
+      "display_name": "elg-kit",
+      "always_online": true
+    },
+    "slash_commands": [
+      {
+        "command": "/link",
+        "url": "https://${APP_DOMAIN}/slack/events",
+        "description": "Generate your personal attributed edge shortlink for any URL",
+        "usage_hint": "<destination-url>",
+        "should_escape": false
+      },
+      {
+        "command": "/angles",
+        "url": "https://${APP_DOMAIN}/slack/events",
+        "description": "Not implemented yet",
+        "usage_hint": "",
+        "should_escape": false
+      },
+      {
+        "command": "/showcase",
+        "url": "https://${APP_DOMAIN}/slack/events",
+        "description": "Share published post to #showcase with thread-only discussion rule",
+        "usage_hint": "<post-url> [reflection]",
+        "should_escape": false
+      },
+      {
+        "command": "/elg",
+        "url": "https://${APP_DOMAIN}/slack/events",
+        "description": "Manage ELG voice samples and snooze preferences",
+        "usage_hint": "sample | snooze | opt-out",
+        "should_escape": false
+      },
+      {
+        "command": "/harvest",
+        "url": "https://${APP_DOMAIN}/slack/events",
+        "description": "Harvest high-signal quotes from a thread into a ready-to-share post draft",
+        "usage_hint": "[thread_ts]",
+        "should_escape": false
+      }
+    ]
+  },
+  "oauth_config": {
+    "scopes": {
+      "bot": [
+        "chat:write",
+        "chat:write.public",
+        "commands",
+        "channels:history",
+        "groups:history",
+        "im:history",
+        "im:write",
+        "im:read",
+        "users:read",
+        "users:read.email",
+        "reactions:read",
+        "reactions:write"
+      ]
+    }
+  },
+  "settings": {
+    "event_subscriptions": {
+      "request_url": "https://${APP_DOMAIN}/slack/events",
+      "bot_events": [
+        "app_mention",
+        "message.im",
+        "message.channels",
+        "reaction_added"
+      ]
+    },
+    "interactivity": {
+      "is_enabled": true,
+      "request_url": "https://${APP_DOMAIN}/slack/events"
+    },
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": false,
+    "token_rotation_enabled": false
+  }
+}
