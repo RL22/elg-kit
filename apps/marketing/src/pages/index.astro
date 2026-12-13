@@ -3,9 +3,8 @@ import { PEOPLE, RELEASE } from '../../../demo/src/fixtures';
 import '../styles/marketing.css';
 
 const source = 'https://github.com/RL22/elg-kit';
-const showcaseSource = `${source}/tree/showcase`;
 const demoUrl = 'http://127.0.0.1:4173';
-const setup = 'git clone --branch showcase https://github.com/RL22/elg-kit.git\ncd elg-kit\ncorepack enable\npnpm install --frozen-lockfile\npnpm demo';
+const setup = 'git clone https://github.com/RL22/elg-kit.git\ncd elg-kit\ncorepack enable\npnpm install --frozen-lockfile\npnpm demo';
 const steps = [
   {
     title: 'Fan out the release',
@@ -43,7 +42,7 @@ const steps = [
       </a>
       <nav aria-label="Main">
         <a href="#workflow">Workflow</a>
-        <a href={showcaseSource}>GitHub <span aria-hidden="true">↗</span></a>
+        <a href={source}>GitHub <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
 
@@ -106,7 +105,7 @@ const steps = [
           <div>
             <h2 id="setup-title">Run the local demo</h2>
             <p>Use Node.js 22 or newer and Corepack. No credentials are needed.</p>
-            <p>Clone the showcase branch to get the page and the runnable demo together.</p>
+            <p>The repository includes both this page and the runnable demo.</p>
           </div>
           <div class="setup-code">
             <pre><code>{setup}</code></pre>
@@ -118,7 +117,7 @@ const steps = [
 
     <footer class="shell footer">
       <span class="wordmark">elg-kit</span>
-      <a href={showcaseSource}>View source on GitHub <span aria-hidden="true">↗</span></a>
+      <a href={source}>View source on GitHub <span aria-hidden="true">↗</span></a>
     </footer>
   </body>
 </html>
