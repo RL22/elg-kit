@@ -1,0 +1,124 @@
+---
+import { PEOPLE, RELEASE } from '../../../demo/src/fixtures';
+import '../styles/marketing.css';
+
+const source = 'https://github.com/RL22/elg-kit';
+const showcaseSource = `${source}/tree/showcase`;
+const demoUrl = 'http://127.0.0.1:4173';
+const setup = 'git clone --branch showcase https://github.com/RL22/elg-kit.git\ncd elg-kit\ncorepack enable\npnpm install --frozen-lockfile\npnpm demo';
+const steps = [
+  {
+    title: 'Fan out the release',
+    body: 'Open five prewritten drafts based on the same Harbor Queue release, one for each perspective.',
+  },
+  {
+    title: 'Edit and approve a draft',
+    body: 'See what the filter removes, edit the text, and approve your version. Copy the suggested first comment with its tracked link. Nothing autoposts.',
+  },
+  {
+    title: 'Follow the link back',
+    body: 'Simulate visits, then open the link as a visitor and submit the sample form. See the opportunity in the report by post and person.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Run the elg-kit sample workflow locally: fan out a release into five social drafts, approve one, and follow a tracked link back to a sample report." />
+    <title>elg-kit | One release, five perspectives</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23141826'/%3E%3Cpath d='M10 20h7m0 0 11-9m-11 9h11m-11 0 11 9' fill='none' stroke='%23ffd75e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="shell masthead">
+      <a class="wordmark" href="#top" aria-label="elg-kit home">
+        <svg width="32" height="32" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="8" fill="currentColor" />
+          <path d="M10 20h7m0 0 11-9m-11 9h11m-11 0 11 9" fill="none" stroke="#ffd75e" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        elg-kit
+      </a>
+      <nav aria-label="Main">
+        <a href="#workflow">Workflow</a>
+        <a href={showcaseSource}>GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="shell hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="label"><span class="status-dot" aria-hidden="true"></span> Open-source prototype</p>
+          <h1 id="hero-title">One release.<br /><em>Five perspectives.</em></h1>
+          <p class="lede">See how a release becomes five social post drafts a teammate can edit and approve. Then follow a tracked link back to a sample report.</p>
+          <a class="button" href="#run-demo">Run the local demo <span aria-hidden="true">↓</span></a>
+        </div>
+
+        <figure class="specimen">
+          <figcaption class="specimen-label label">
+            <span>Sample workflow</span>
+            <span>{RELEASE.id}</span>
+          </figcaption>
+          <div class="specimen-content">
+            <div class="release">
+              <p class="label">{RELEASE.product} · {RELEASE.version}</p>
+              <h2>{RELEASE.title}</h2>
+              <ul class="release-facts">
+                {RELEASE.facts.map((fact) => <li>{fact}</li>)}
+              </ul>
+            </div>
+            <div class="drafts">
+              <p class="label">Prewritten drafts</p>
+              <ul class="draft-list" role="list">
+                {PEOPLE.map(({ role, name }) => (
+                  <li data-role={role}>
+                    <span class="role">{role === 'gtm' ? 'GTM' : role}</span>
+                    <span class="person">{name}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </figure>
+      </section>
+
+      <section class="shell workflow" id="workflow" aria-labelledby="workflow-title">
+        <div class="section-heading">
+          <p class="label">The walkthrough</p>
+          <h2 id="workflow-title">From release to report</h2>
+        </div>
+        <ol class="step-list" role="list">
+          {steps.map(({ title, body }, index) => (
+            <li>
+              <span class="step-number label" aria-hidden="true">0{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="scope-note"><strong>Sample data throughout.</strong> The demo uses prewritten drafts and makes no model calls. Visits are simulated, and the sample CRM clears when the server restarts.</p>
+      </section>
+
+      <section class="shell setup" id="run-demo" aria-labelledby="setup-title">
+        <div class="setup-panel">
+          <div>
+            <h2 id="setup-title">Run the local demo</h2>
+            <p>Use Node.js 22 or newer and Corepack. No credentials are needed.</p>
+            <p>Clone the showcase branch to get the page and the runnable demo together.</p>
+          </div>
+          <div class="setup-code">
+            <pre><code>{setup}</code></pre>
+            <a href={demoUrl}>Open {demoUrl} <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <span class="wordmark">elg-kit</span>
+      <a href={showcaseSource}>View source on GitHub <span aria-hidden="true">↗</span></a>
+    </footer>
+  </body>
+</html>

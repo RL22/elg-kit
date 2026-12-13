@@ -9,7 +9,7 @@ Early-stage building blocks for turning shipped work into role-specific social p
 Needs Node.js 22 or newer and Corepack. No key, login or Slack.
 
 ```bash
-git clone https://github.com/RL22/elg-kit.git
+git clone --branch showcase https://github.com/RL22/elg-kit.git
 cd elg-kit
 corepack enable
 pnpm install
@@ -56,6 +56,14 @@ Draft text is fixture text: **no model is called**. The CRM is a small [adapter 
 The destination receives `utm_campaign` (member), `elg_cid` (click), and `elg_rid` and `elg_pid` when the link has them. In Slack, `/link <url> release=<id>` adds a release id, and `/showcase <post-url> <destination-url>` makes teammate links wrap the destination, not the social post. Slack links carry no post id.
 
 ## Build and test
+
+The static marketing page is in `apps/marketing` and requires Node.js 22.23.4 or newer.
+After installing the workspace, run
+`pnpm --filter @elg-kit/marketing dev` and open `http://localhost:4321/elg-kit/`.
+The [public landing page](https://rl22.github.io/elg-kit/) is served from the
+`gh-pages` branch. Build its static files with `pnpm --filter @elg-kit/marketing build`
+from the showcase branch; the output is `apps/marketing/dist`. The interactive demo
+runs separately via `pnpm demo`.
 
 `corepack enable` puts `pnpm` on your PATH; the build tool needs it there.
 
