@@ -1,5 +1,9 @@
 # elg-kit
 
+[![elg-kit landing page](docs/assets/readme-banner.png)](https://rl22.github.io/elg-kit/)
+
+**Live landing page:** https://rl22.github.io/elg-kit/
+
 Early-stage building blocks for turning shipped work into role-specific social post drafts that a person reviews and publishes.
 
 **Status: not a working product.** A local demo shows the loop from release to reviewed draft to tracked link to sample CRM report on **sample data**. Real releases, model drafting, review and reporting are **not connected** to each other. Nothing here posts to LinkedIn or X.
